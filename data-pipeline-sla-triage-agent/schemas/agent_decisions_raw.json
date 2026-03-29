@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentDecisionRaw",
+  "type": "object",
+  "required": ["ts", "pipeline_id", "job_run_id", "decision", "confidence", "reason_code", "explanation"],
+  "properties": {
+    "ts": { "type": "integer" },
+    "pipeline_id": { "type": "string" },
+    "job_run_id": { "type": "string" },
+    "decision": {
+      "type": "object",
+      "required": ["action_type", "priority"],
+      "properties": {
+        "action_type": {
+          "type": "string",
+          "enum": [
+            "NO_ACTION", "SEND_INFO_ALERT", "SEND_WARNING_ALERT", "ESCALATE_INCIDENT",
+            "SUGGEST_CHECK_UPSTREAM", "SUGGEST_RESTART_JOB", "SUGGEST_ROLLBACK_RECENT_DEPLOY"
+          ]
+        },
+        "priority": { "type": "string", "enum": ["INFO", "WARNING", "URGENT"] },
+        "follow_up_suggestion": {
+          "type": "string",
+          "enum": [
+            "NONE", "SUGGEST_CHECK_UPSTREAM", "SUGGEST_RESTART_JOB", "SUGGEST_ROLLBACK_RECENT_DEPLOY"
+          ]
+        }
+      }
+    },
+    "confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "reason_code": {
+      "type": "string",
+      "enum": [
+        "SLA_RISK", "RETRY_LOOP", "UPSTREAM_DELAY", "ROW_COUNT_DRIFT",
+        "SCHEMA_CHANGE", "POST_DEPLOY_REGRESSION", "NORMAL", "COOLDOWN", "MIXED"
+      ]
+    },
+    "explanation": { "type": "string" }
+  }
+}

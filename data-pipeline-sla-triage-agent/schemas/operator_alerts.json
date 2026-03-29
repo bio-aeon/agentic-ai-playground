@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OperatorAlert",
+  "type": "object",
+  "required": ["ts", "pipeline_id", "job_run_id", "summary", "recommended_action", "confidence", "explanation"],
+  "properties": {
+    "ts": { "type": "integer" },
+    "pipeline_id": { "type": "string" },
+    "job_run_id": { "type": "string" },
+    "summary": { "type": "string" },
+    "recommended_action": { "type": "string" },
+    "confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "explanation": { "type": "string" }
+  }
+}

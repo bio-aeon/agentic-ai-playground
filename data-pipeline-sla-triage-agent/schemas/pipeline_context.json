@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PipelineContext",
+  "type": "object",
+  "required": ["ts", "pipeline_id", "job_run_id", "current_run_state", "detected_signals", "policy_envelope"],
+  "properties": {
+    "ts": { "type": "integer" },
+    "pipeline_id": { "type": "string" },
+    "job_run_id": { "type": "string" },
+    "current_run_state": { "type": "string", "enum": ["IDLE", "RUNNING", "FAILED", "COMPLETED"] },
+    "run_duration_sec": { "type": "integer" },
+    "sla_seconds": { "type": "integer" },
+    "sla_breach_risk": { "type": "string", "enum": ["NONE", "LOW", "MEDIUM", "HIGH"] },
+    "retry_count": { "type": "integer" },
+    "last_failure_sec_ago": { "type": "integer" },
+    "current_lag_sec": { "type": "integer" },
+    "lag_trend_10m": { "type": "string", "enum": ["STABLE", "UP", "DOWN"] },
+    "row_count_latest": { "type": "integer" },
+    "row_count_baseline_avg": { "type": "integer" },
+    "row_count_deviation_pct": { "type": "number" },
+    "schema_change_detected": { "type": "boolean" },
+    "recent_deployment_sec_ago": { "type": "integer" },
+    "detected_signals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "SLA_BREACH_RISK", "STUCK_RETRY_LOOP", "UPSTREAM_DELAY_IMPACT_SUSPECTED",
+          "ROW_COUNT_DROP", "ROW_COUNT_SPIKE", "SCHEMA_CHANGE_PRESENT",
+          "POST_DEPLOY_REGRESSION_SUSPECTED"
+        ]
+      }
+    },
+    "policy_envelope": {
+      "type": "object",
+      "required": ["allowed_actions", "cooldown_remaining_sec", "max_alert_priority", "auto_actions_enabled"],
+      "properties": {
+        "allowed_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "NO_ACTION", "SEND_INFO_ALERT", "SEND_WARNING_ALERT", "ESCALATE_INCIDENT",
+              "SUGGEST_CHECK_UPSTREAM", "SUGGEST_RESTART_JOB", "SUGGEST_ROLLBACK_RECENT_DEPLOY"
+            ]
+          }
+        },
+        "cooldown_remaining_sec": { "type": "integer" },
+        "max_alert_priority": { "type": "string", "enum": ["INFO", "WARNING", "URGENT"] },
+        "auto_actions_enabled": { "type": "boolean" }
+      }
+    }
+  }
+}

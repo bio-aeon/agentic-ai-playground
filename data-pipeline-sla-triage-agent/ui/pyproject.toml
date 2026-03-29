@@ -1,0 +1,12 @@
+[project]
+name = "sla-triage-ui"
+version = "0.1.0"
+description = "Console viewer for the SLA Triage Agent PoC"
+requires-python = ">=3.12"
+dependencies = [
+    "confluent-kafka>=2.6.0",
+    "rich>=13.9.0",
+]
+
+[project.scripts]
+view = "ui.console_view:main"

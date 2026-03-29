@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FinalAction",
+  "type": "object",
+  "required": ["action_id", "ts", "pipeline_id", "job_run_id", "action_type", "priority", "source", "gate_notes"],
+  "properties": {
+    "action_id": { "type": "string" },
+    "ts": { "type": "integer" },
+    "pipeline_id": { "type": "string" },
+    "job_run_id": { "type": "string" },
+    "action_type": {
+      "type": "string",
+      "enum": [
+        "NO_ACTION", "SEND_INFO_ALERT", "SEND_WARNING_ALERT", "ESCALATE_INCIDENT",
+        "SUGGEST_CHECK_UPSTREAM", "SUGGEST_RESTART_JOB", "SUGGEST_ROLLBACK_RECENT_DEPLOY"
+      ]
+    },
+    "priority": { "type": "string", "enum": ["INFO", "WARNING", "URGENT"] },
+    "source": { "type": "string" },
+    "gate_notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "COOLDOWN_ACTIVE", "COOLDOWN_RESPECTED", "ACTION_ALLOWED", "ACTION_NOT_ALLOWED",
+          "PRIORITY_CAPPED", "DUPLICATE_SUPPRESSED", "AUTO_ACTIONS_DISABLED",
+          "ESCALATION_GUARD_APPLIED"
+        ]
+      }
+    }
+  }
+}

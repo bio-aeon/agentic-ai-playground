@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PipelineEvent",
+  "type": "object",
+  "required": ["event_id", "ts", "pipeline_id", "job_run_id", "event_type"],
+  "properties": {
+    "event_id": { "type": "string" },
+    "ts": { "type": "integer", "description": "Unix epoch millis" },
+    "pipeline_id": { "type": "string" },
+    "job_run_id": { "type": "string" },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "JOB_STARTED", "JOB_COMPLETED", "JOB_FAILED", "JOB_RETRY",
+        "LAG_UPDATE", "ROW_COUNT_REPORTED", "SCHEMA_CHANGE_DETECTED",
+        "UPSTREAM_DELAY", "DEPLOYMENT_EVENT"
+      ]
+    },
+    "value": { "type": "number", "description": "Metric value for LAG_UPDATE, ROW_COUNT_REPORTED, UPSTREAM_DELAY" },
+    "unit": { "type": "string" },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "env": { "type": "string" },
+        "owner_team": { "type": "string" }
+      }
+    }
+  }
+}

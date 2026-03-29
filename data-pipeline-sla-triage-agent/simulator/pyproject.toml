@@ -1,0 +1,13 @@
+[project]
+name = "sla-triage-simulator"
+version = "0.1.0"
+description = "Synthetic pipeline event simulator for the SLA Triage Agent PoC"
+requires-python = ">=3.12"
+dependencies = [
+    "confluent-kafka>=2.6.0",
+    "pydantic>=2.10.0",
+    "click>=8.1.0",
+]
+
+[project.scripts]
+simulate = "simulator.cli:main"

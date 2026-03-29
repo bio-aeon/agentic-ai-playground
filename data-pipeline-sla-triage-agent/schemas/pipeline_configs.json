@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PipelineConfig",
+  "type": "object",
+  "required": ["pipeline_id", "sla_seconds", "priority"],
+  "properties": {
+    "pipeline_id": { "type": "string" },
+    "sla_seconds": { "type": "integer" },
+    "expected_schedule": { "type": "string", "enum": ["HOURLY", "DAILY", "STREAMING"] },
+    "max_retries_before_warning": { "type": "integer" },
+    "alert_cooldown_sec": { "type": "integer" },
+    "owner_team": { "type": "string" },
+    "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] }
+  }
+}
