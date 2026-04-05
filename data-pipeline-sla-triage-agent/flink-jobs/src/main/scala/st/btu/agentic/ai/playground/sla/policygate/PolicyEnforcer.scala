@@ -6,6 +6,8 @@ import org.apache.flink.api.common.functions.OpenContext
 import org.apache.flink.api.common.state.{ValueState, ValueStateDescriptor}
 import org.apache.flink.streaming.api.functions.co.KeyedCoProcessFunction
 import org.apache.flink.util.Collector
+import org.apache.flinkx.api.OutputTag
+import org.apache.flinkx.api.auto.*
 
 import java.util.UUID
 import scala.compiletime.uninitialized
@@ -147,5 +149,4 @@ class PolicyEnforcer
     case _ => false
 
 object PolicyEnforcer:
-  import org.apache.flink.util.OutputTag
-  val AlertTag = new OutputTag[OperatorAlert]("operator-alerts") {}
+  val AlertTag = OutputTag[OperatorAlert]("operator-alerts")
