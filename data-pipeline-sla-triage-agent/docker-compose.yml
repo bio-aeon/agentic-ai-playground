@@ -1,4 +1,6 @@
 services:
+  # --- Infrastructure ---
+
   redpanda:
     image: docker.redpanda.com/redpandadata/redpanda:latest
     container_name: redpanda
@@ -39,6 +41,18 @@ services:
       REDPANDA_ADMINAPI_ENABLED: "true"
       REDPANDA_ADMINAPI_URLS: http://redpanda:9644
 
+  init-topics:
+    image: docker.redpanda.com/redpandadata/redpanda:latest
+    container_name: init-topics
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: /bin/bash
+    command: /scripts/init-topics.sh
+    volumes:
+      - ./scripts:/scripts:ro
+    restart: "no"
+
   flink-jobmanager:
     image: flink:2.2.0-java21
     container_name: flink-jobmanager
@@ -74,6 +88,73 @@ services:
       - "11434:11434"
     volumes:
       - ollama-models:/root/.ollama
+
+  submit-flink-jobs:
+    image: flink:2.2.0-java21
+    container_name: submit-flink-jobs
+    depends_on:
+      init-topics:
+        condition: service_completed_successfully
+      flink-jobmanager:
+        condition: service_started
+      flink-taskmanager:
+        condition: service_started
+    entrypoint: /bin/bash
+    command: /scripts/submit-flink-jobs.sh
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./flink-jobs/target/scala-3.7.1/sla-triage-flink-jobs-assembly-0.1.0.jar:/opt/flink/usrlib/sla-triage-flink-jobs.jar:ro
+    environment:
+      FLINK_JOBMANAGER_URL: http://flink-jobmanager:8081
+      FLINK_JAR: /opt/flink/usrlib/sla-triage-flink-jobs.jar
+    restart: "no"
+
+  # --- Application ---
+
+  agent:
+    build: agent-llm4s/
+    container_name: sla-triage-agent
+    depends_on:
+      submit-flink-jobs:
+        condition: service_completed_successfully
+      ollama:
+        condition: service_started
+    environment:
+      LLM_MODEL: ollama/mistral
+      OLLAMA_BASE_URL: http://ollama:11434
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+
+  simulator:
+    image: python:3.12-slim
+    container_name: sla-triage-simulator
+    working_dir: /app
+    depends_on:
+      init-topics:
+        condition: service_completed_successfully
+    volumes:
+      - ./simulator:/app:ro
+    command: >
+      bash -c "pip install -q confluent-kafka pydantic click &&
+               python -m simulator --scenario mix --speed-factor 2 --loops 0 --bootstrap-servers redpanda:9092"
+    profiles:
+      - demo
+
+  viewer:
+    image: python:3.12-slim
+    container_name: sla-triage-viewer
+    working_dir: /app
+    depends_on:
+      init-topics:
+        condition: service_completed_successfully
+    volumes:
+      - ./ui:/app:ro
+    command: >
+      bash -c "pip install -q confluent-kafka rich click &&
+               python -m ui --bootstrap-servers redpanda:9092 --from-beginning"
+    stdin_open: true
+    tty: true
+    profiles:
+      - demo
 
 volumes:
   redpanda-data:
